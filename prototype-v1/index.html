@@ -71,7 +71,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-acti
 <div id="note">Loading &nbsp;<span id="number">0%</span></div><div id="error" role="alert"></div>
 </div></div></main>
 <script>
-const canvas=document.getElementById('unity-canvas');const buildUrl='Build';const config={dataUrl:buildUrl+'/Prototype-v1.data.unityweb',frameworkUrl:buildUrl+'/Prototype-v1.framework.js.unityweb',codeUrl:buildUrl+'/Prototype-v1.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Hunting Run',productName:'Hunting Run',productVersion:'1.0.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),showBanner:(message,type)=>{if(type==='error')fail(message);}};
+const canvas=document.getElementById('unity-canvas');const buildUrl='Build';const config={dataUrl:buildUrl+'/Prototype-v1.data.unityweb?v=boy1',frameworkUrl:buildUrl+'/Prototype-v1.framework.js.unityweb?v=boy1',codeUrl:buildUrl+'/Prototype-v1.wasm.unityweb?v=boy1',streamingAssetsUrl:'StreamingAssets',companyName:'Hunting Run',productName:'Hunting Run',productVersion:'1.0.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),showBanner:(message,type)=>{if(type==='error')fail(message);}};
 const cover=document.getElementById('loading'),bar=document.getElementById('bar');
 for(const [x,y,delay] of [[14,47,3],[22,53,1],[31,44,2.6],[63,51,4],[73,43,1.4],[82,49,3.6],[89,58,2],[9,60,.2]]){
  const mote=document.createElement('i');
@@ -100,7 +100,7 @@ function reveal(){
  });
 }
 const script=document.createElement('script');
-script.src=buildUrl+'/Prototype-v1.loader.js';
+script.src=buildUrl+'/Prototype-v1.loader.js?v=boy1';
 script.onerror=()=>fail('Could not load the game. Reload to try again.');
 script.onload=()=>createUnityInstance(canvas,config,p=>progress(Math.round(p*99))).then(instance=>{
  window.huntingRun=instance;
