@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"/><link rel="preload" as="image" href="JungleTrail.webp" fetchpriority="high"><title>Hunting Run · Prototype v1.1.1</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15271f;color:#fff4d3;font:14px system-ui}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#465440,#14231d 70%)}
+body::before{content:"";position:absolute;inset:0;background:#202020;opacity:0;transition:opacity .35s ease;pointer-events:none}
+body.lesson-summary::before{opacity:1;transition-duration:1.9s}
+#frame{
+ --w:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+ --h:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ position:relative;aspect-ratio:9/16;width:min(var(--w),var(--h)*.5625);
+ margin:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ box-shadow:0 0 100px #0008;background:#263d2f;container-type:inline-size
+}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:0}
+#loading{
+ position:absolute;inset:0;overflow:hidden;text-align:center;isolation:isolate;
+ background:linear-gradient(transparent 49%,#30160d33 61%,#291206a6 76%,#100e0dd4),#183728 url(JungleTrail.webp) center/cover;
+ transition:opacity .38s ease-in-out
+}
+#loading.ready{opacity:0;pointer-events:none}
+#loader-text{position:absolute;top:69%;width:100%;text-shadow:0 .45cqw .6cqw #200f01,0 0 2cqw #1e0e02;transition:opacity .18s}
+.ready #loader-text{opacity:0}
+#loader-text b{display:flex;align-items:center;justify-content:center;gap:3.3cqw;font:bold 5.35cqw/1.2 Arial,sans-serif;
+ letter-spacing:.07em;text-transform:uppercase;color:#ffedb7}
+#loader-text b::before,#loader-text b::after{content:"";height:.43cqw;width:11.4cqw;background:linear-gradient(90deg,transparent,#ffc35a)}
+#loader-text b::after{transform:rotate(180deg)}
+#bar{
+ margin:5.3cqw auto 4.7cqw;width:63%;position:relative;height:2.8cqw;
+ border:.35cqw solid #ffc664;border-radius:2cqw;background:linear-gradient(#231107,#513217);
+ box-shadow:0 0 0 .55cqw #50290e,0 0 0 .85cqw #ca8137,0 .85cqw 1.35cqw .8cqw #1e0d03aa,inset 0 .25cqw .5cqw #0b0502
+}
+#progress{position:relative;width:0;height:100%;border-radius:inherit;
+ background:linear-gradient(#fffcbb,#ffc433 47%,#f4840b 78%,#b5550c);transition:width .2s ease-out}
+#tip,#fletching{position:absolute;top:50%;width:7.3cqw;filter:drop-shadow(0 .6cqw .45cqw #271106)}
+#tip{right:0;transform:translate(66%,-50%);z-index:1}
+#fletching{left:0;transform:translate(-85%,-50%)}
+#progress::after{content:"";position:absolute;top:50%;right:0;border-radius:50%;transform:translate(50%,-50%);
+ width:5cqw;height:5cqw;background:#ffd869;box-shadow:0 0 4cqw 1cqw #ffb51bd9;animation:light 1.6s ease-in-out alternate infinite}
+@keyframes light{from{opacity:.26}to{opacity:.81}}
+#note,#error{font:600 3.7cqw/1.4 system-ui,sans-serif;letter-spacing:.045em;color:#fff4d6;font-variant-numeric:tabular-nums}
+#number{color:#ffdf87}
+#error{white-space:pre-wrap;max-height:28cqw;overflow:auto;padding-inline:6%;overflow-wrap:anywhere}
+#loading.failed :is(#bar,#note){display:none}
+#loading.failed #error{margin-top:3cqw}
+.mote{position:absolute;pointer-events:none;width:.7cqw;aspect-ratio:1;border-radius:50%;background:#fff5af;
+ box-shadow:0 0 1.2cqw .35cqw #ffcc3c88;animation:float 5s linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(4cqw)}32%,57%{opacity:.8}100%{transform:translate(5cqw,-16cqw)}}
+@media(prefers-reduced-motion:reduce){#loading,#loader-text,#progress{transition:none}.mote,#progress::after{animation:none}}
+</style>
+</head>
+<body><main id="frame">
+<canvas id="unity-canvas" tabindex="0" aria-label="Hunting Run. Swipe or use A D, W S. Enter shoots and Escape pauses."></canvas>
+<div id="loading" role="region" aria-label="Hunting Run">
+<div id="loader-text"><b>Jungle Trail</b>
+<div id="bar" role="progressbar" aria-label="Loading Jungle Trail" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <svg id="fletching" aria-hidden="true" viewBox="0 0 38 28">
+    <path d="M36 14 23 2 2 1 10 14 2 27 23 26Z" stroke="#391804" stroke-width="2.5" fill="#ffd279"/>
+    <path d="M32 14 22 4 6 3 12 14Z" fill="#d85522"/><path d="M32 14 22 24 6 25 12 14Z" fill="#a02b14"/>
+    <path d="M12 3 20 14 12 25 M18 3 27 14 18 24" fill="none" stroke="#ffdf9c" stroke-width="2.2"/>
+    <path d="M6 14H38" stroke="#ffbc38" stroke-width="5"/><path d="M6 13H38" stroke="#fff1b4" stroke-width="1.8"/>
+  </svg>
+  <div id="progress">
+   <svg id="tip" aria-hidden="true" viewBox="0 0 34 30">
+    <path d="M2 2 31 15 2 28 7 15Z" stroke="#361a05" stroke-linejoin="round" stroke-width="3" fill="#da7313"/>
+    <path d="M2 2 31 15H7Z" fill="#fff5af"/><path d="M2 2 31 15 2 28 7 15Z" fill="none" stroke="#ffce5f" stroke-width="1.7"/>
+    <path d="M7 15H30" stroke="#ffc120" stroke-width="1.5"/>
+   </svg>
+  </div>
+</div>
+<div id="note">Loading &nbsp;<span id="number">0%</span></div><div id="error" role="alert"></div>
+</div></div></main>
+<script>
+// Measure the browser's actual refresh interval during the loading artwork.
+(function measureRefresh(){
+ const gaps=[];
+ let last=0;
+ function sample(time){
+  const dt=time-last;
+  if(last&&dt>2&&dt<40&&!document.hidden)gaps.push(dt);
+  last=time;
+  if(gaps.length<30)requestAnimationFrame(sample);
+  else window.huntDisplayHz=Math.round(1000/gaps.sort((a,b)=>a-b)[Math.floor(gaps.length/3)]);
+ }
+ requestAnimationFrame(sample);
+})();
+const canvas=document.getElementById('unity-canvas');const buildUrl='Build';const config={dataUrl:buildUrl+'/Prototype-v1.data.unityweb?v=guided111',frameworkUrl:buildUrl+'/Prototype-v1.framework.js.unityweb?v=guided111',codeUrl:buildUrl+'/Prototype-v1.wasm.unityweb?v=guided111',streamingAssetsUrl:'StreamingAssets',companyName:'Hunting Run',productName:'Hunting Run',productVersion:'1.1.1',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),showBanner:(message,type)=>{if(type==='error')fail(message);}};
+const cover=document.getElementById('loading'),bar=document.getElementById('bar');
+for(const [x,y,delay] of [[14,47,3],[22,53,1],[31,44,2.6],[63,51,4],[73,43,1.4],[82,49,3.6],[89,58,2],[9,60,.2]]){
+ const mote=document.createElement('i');
+ mote.className='mote';mote.style.left=x+'%';mote.style.top=y+'%';mote.style.animationDelay=-delay+'s';
+ cover.appendChild(mote);
+}
+function fail(message){
+ cover.classList.add('failed');
+ document.getElementById('error').textContent=message;
+}
+function progress(percent){
+ document.getElementById('progress').style.width=percent+'%';
+ document.getElementById('number').textContent=percent+'%';
+ bar.setAttribute('aria-valuenow',percent);
+}
+// Download completion can precede the first visible scene by several frames.
+let firstFrame=false;
+canvas.addEventListener('hunt-entry-ready',()=>{firstFrame=true;reveal()},{once:true});
+function reveal(){
+ if(!firstFrame || !window.huntingRun || cover.classList.contains('failed'))return;
+ progress(100);
+ requestAnimationFrame(()=>{
+  cover.classList.add('ready');
+  canvas.focus();
+  setTimeout(()=>{cover.style.display='none'},410);
+ });
+}
+const script=document.createElement('script');
+script.src=buildUrl+'/Prototype-v1.loader.js?v=guided111';
+script.onerror=()=>fail('Could not load the game. Reload to try again.');
+script.onload=()=>createUnityInstance(canvas,config,p=>progress(Math.round(p*99))).then(instance=>{
+ window.huntingRun=instance;
+ if(firstFrame)reveal();
+ // Historical review players can omit the ordinary front-end scene.
+ else setTimeout(()=>{if(!firstFrame){firstFrame=true;reveal()}},5000);
+}).catch(e=>fail(String(e)));
+document.body.appendChild(script);
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>
